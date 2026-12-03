@@ -1,0 +1,365 @@
+!DOCTYPE html
+html lang=zh-TW
+head
+    meta charset=UTF-8
+    meta name=viewport content=width=device-width, initial-scale=1.0
+    title線上讀書會進度追蹤系統title
+    style
+        root {
+            --primary #4f46e5;
+            --primary-hover #4338ca;
+            --bg #f3f4f6;
+            --card-bg #ffffff;
+            --text-main #1f2937;
+            --text-muted #6b7280;
+            --border #e5e7eb;
+        }
+
+         {
+            box-sizing border-box;
+            margin 0;
+            padding 0;
+            font-family -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+        }
+
+        body {
+            background-color var(--bg);
+            color var(--text-main);
+            padding 20px;
+            line-height 1.5;
+        }
+
+        .container {
+            max-width 800px;
+            margin 0 auto;
+        }
+
+        header {
+            text-align center;
+            margin-bottom 24px;
+            padding 20px;
+            background var(--card-bg);
+            border-radius 12px;
+            box-shadow 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size 1.6rem;
+            color var(--primary);
+            margin-bottom 6px;
+        }
+
+        .book-info {
+            font-size 0.95rem;
+            color var(--text-muted);
+        }
+
+         1. 進度紀錄表單區 
+        .card {
+            background var(--card-bg);
+            padding 20px;
+            border-radius 12px;
+            box-shadow 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom 20px;
+        }
+
+        .card h2 {
+            font-size 1.15rem;
+            margin-bottom 15px;
+            border-left 4px solid var(--primary);
+            padding-left 10px;
+        }
+
+        .form-grid {
+            display grid;
+            grid-template-columns 1fr 1fr 1fr;
+            gap 12px;
+            margin-bottom 12px;
+        }
+
+        @media (max-width 600px) {
+            .form-grid {
+                grid-template-columns 1fr;
+            }
+        }
+
+        input, select, button {
+            padding 10px 12px;
+            border 1px solid var(--border);
+            border-radius 8px;
+            font-size 0.95rem;
+        }
+
+        inputfocus, selectfocus {
+            outline none;
+            border-color var(--primary);
+        }
+
+        .note-input {
+            width 100%;
+            margin-bottom 12px;
+        }
+
+        .btn-submit {
+            width 100%;
+            background-color var(--primary);
+            color white;
+            border none;
+            font-weight bold;
+            cursor pointer;
+            transition background 0.2s;
+        }
+
+        .btn-submithover {
+            background-color var(--primary-hover);
+        }
+
+         2 & 3. 查詢與排序控制列 
+        .controls {
+            display flex;
+            gap 12px;
+            margin-bottom 16px;
+            flex-wrap wrap;
+        }
+
+        .search-box {
+            flex 1;
+            min-width 200px;
+        }
+
+        .sort-box {
+            min-width 180px;
+        }
+
+         成員進度卡片列表 
+        .member-list {
+            display flex;
+            flex-direction column;
+            gap 12px;
+        }
+
+        .member-item {
+            background var(--card-bg);
+            padding 16px 20px;
+            border-radius 12px;
+            box-shadow 0 1px 3px rgba(0,0,0,0.08);
+            transition transform 0.15s;
+        }
+
+        .member-itemhover {
+            transform translateY(-2px);
+        }
+
+        .member-header {
+            display flex;
+            justify-content space-between;
+            align-items center;
+            margin-bottom 8px;
+        }
+
+        .member-name {
+            font-weight bold;
+            font-size 1.1rem;
+        }
+
+        .member-stats {
+            font-size 0.9rem;
+            font-weight 600;
+            color var(--primary);
+        }
+
+        .progress-bg {
+            width 100%;
+            height 12px;
+            background-color #e5e7eb;
+            border-radius 999px;
+            overflow hidden;
+            margin-bottom 10px;
+        }
+
+        .progress-fill {
+            height 100%;
+            border-radius 999px;
+            transition width 0.4s ease;
+        }
+
+        .member-footer {
+            display flex;
+            justify-content space-between;
+            font-size 0.85rem;
+            color var(--text-muted);
+            flex-wrap wrap;
+            gap 8px;
+        }
+
+        .member-note {
+            color #374151;
+            font-style italic;
+        }
+
+        .empty-msg {
+            text-align center;
+            padding 30px;
+            color var(--text-muted);
+        }
+    style
+head
+body
+
+div class=container
+    header
+        h1📚 線上讀書會進度追蹤h1
+        p class=book-info共讀書籍：《原子習慣》  目標：本月底前完讀p
+    header
+
+    !-- 功能一：進度紀錄 --
+    section class=card
+        h2更新  新增閱讀進度h2
+        form id=progressForm
+            div class=form-grid
+                input type=text id=memberName placeholder=成員暱稱 (若已存在將自動更新) required
+                input type=number id=currentPage placeholder=目前讀到第幾頁 min=0 required
+                input type=number id=totalPage placeholder=全書總頁數 value=320 min=1 required
+            div
+            input type=text id=memberNote class=note-input placeholder=寫一句今天的心得或筆記（選填）
+            button type=submit class=btn-submit儲存進度button
+        form
+    section
+
+    !-- 功能二與三：成員查詢 & 依進度排序 --
+    section class=controls
+        input type=text id=searchInput class=search-box placeholder=🔍 輸入成員暱稱查詢...
+        select id=sortSelect class=sort-box
+            option value=desc📊 進度：由高到低option
+            option value=asc📊 進度：由低到高option
+            option value=recent🕒 更新時間：最新優先option
+        select
+    section
+
+    !-- 成員進度展示區 --
+    section id=memberList class=member-listsection
+div
+
+script
+     預設範例資料（之後可替換為 Firebase 或 Google Sheets 資料庫）
+    const defaultMembers = [
+        { name 小明, current 240, total 320, note 身分認同的章節很有啟發！, updatedAt 2026-12-03 1420 },
+        { name 阿華, current 96, total 320, note 每天進步 1%，慢慢累積中, updatedAt 2026-12-02 2105 },
+        { name 佳佳, current 320, total 320, note 完讀！準備好週五的線上討論了, updatedAt 2026-12-03 1015 },
+        { name 大壯, current 45, total 320, note 這週工作比較忙，週末來趕進度, updatedAt 2026-12-01 1930 }
+    ];
+
+     從瀏覽器本機儲存空間讀取資料，若無則載入預設資料
+    let members = JSON.parse(localStorage.getItem('bookClubMembers'))  defaultMembers;
+
+    const form = document.getElementById('progressForm');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const memberList = document.getElementById('memberList');
+
+     取得目前格式化時間
+    function getNowString() {
+        const now = new Date();
+        const pad = n = String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}`;
+    }
+
+     根據百分比決定進度條顏色
+    function getProgressColor(percent) {
+        if (percent = 100) return '#10b981';  綠色（完讀）
+        if (percent = 50) return '#4f46e5';   靛藍色（過半）
+        if (percent = 25) return '#f59e0b';   橘色（進行中）
+        return '#ef4444';                      紅色（剛起步）
+    }
+
+     渲染畫面（包含查詢過濾與排序邏輯）
+    function render() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const sortBy = sortSelect.value;
+
+         1. 成員查詢（過濾）
+        let filtered = members.filter(m = m.name.toLowerCase().includes(keyword));
+
+         2. 依進度或時間排序
+        filtered.sort((a, b) = {
+            const pctA = a.current  a.total;
+            const pctB = b.current  b.total;
+            if (sortBy === 'desc') return pctB - pctA;
+            if (sortBy === 'asc') return pctA - pctB;
+            if (sortBy === 'recent') return b.updatedAt.localeCompare(a.updatedAt);
+            return 0;
+        });
+
+         3. 產生 HTML 卡片
+        if (filtered.length === 0) {
+            memberList.innerHTML = `div class=empty-msg找不到符合「${keyword}」的成員資料div`;
+            return;
+        }
+
+        memberList.innerHTML = filtered.map(m = {
+            const percent = Math.min(100, Math.round((m.current  m.total)  100));
+            const color = getProgressColor(percent);
+            return `
+                div class=member-item
+                    div class=member-header
+                        span class=member-name${escapeHTML(m.name)} ${percent === 100  '🎉'  ''}span
+                        span class=member-stats${percent}% (${m.current}  ${m.total} 頁)span
+                    div
+                    div class=progress-bg
+                        div class=progress-fill style=width ${percent}%; background-color ${color};div
+                    div
+                    div class=member-footer
+                        span class=member-note${m.note  '💬 ' + escapeHTML(m.note)  '尚無心得筆記'}span
+                        span最後更新：${m.updatedAt}span
+                    div
+                div
+            `;
+        }).join('');
+    }
+
+     防止 XSS 攻擊的簡易跳脫函式
+    function escapeHTML(str) {
+        return str.replace([&']g, tag = ({
+            '&' '&amp;', '' '&lt;', '' '&gt;', ' '&#39;', '' '&quot;'
+        }[tag]));
+    }
+
+     處理表單送出（新增或覆蓋同名字成員的進度）
+    form.addEventListener('submit', (e) = {
+        e.preventDefault();
+        const name = document.getElementById('memberName').value.trim();
+        const current = parseInt(document.getElementById('currentPage').value, 10);
+        const total = parseInt(document.getElementById('totalPage').value, 10);
+        const note = document.getElementById('memberNote').value.trim();
+
+        if (current  total) {
+            alert('目前頁數不能大於全書總頁數喔！');
+            return;
+        }
+
+        const existingIndex = members.findIndex(m = m.name === name);
+        const newData = { name, current, total, note, updatedAt getNowString() };
+
+        if (existingIndex  -1) {
+            members[existingIndex] = newData;  更新既有成員
+        } else {
+            members.push(newData);  新增成員
+        }
+
+         存入本機瀏覽器並重新渲染
+        localStorage.setItem('bookClubMembers', JSON.stringify(members));
+        form.reset();
+        document.getElementById('totalPage').value = total;  保留總頁數方便下次輸入
+        render();
+    });
+
+     綁定搜尋與排序事件
+    searchInput.addEventListener('input', render);
+    sortSelect.addEventListener('change', render);
+
+     初始載入畫面
+    render();
+script
+
+body
+html
