@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>線上讀書會 - 成員查詢系統</title>
+    <title>線上讀書會 - 成員查詢與加入系統</title>
     <style>
         :root {
             --primary: #4f46e5;
+            --primary-hover: #4338ca;
             --primary-light: #eef2ff;
+            --success: #10b981;
             --bg: #f8fafc;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -35,23 +37,45 @@
         }
 
         header {
-            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
             margin-bottom: 24px;
-            padding: 24px 20px;
+            padding: 24px;
             background: var(--card-bg);
             border-radius: 16px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
 
-        header h1 {
-            font-size: 1.6rem;
+        .header-text h1 {
+            font-size: 1.55rem;
             color: var(--primary);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
-        header p {
+        .header-text p {
             color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .btn-add-member {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
             font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-add-member:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
         }
 
         /* 查詢與篩選區塊 */
@@ -234,12 +258,12 @@
             justify-content: space-between;
         }
 
-        /* 成員詳情彈窗 (Modal) */
+        /* 通用彈窗樣式 (詳情與建立帳號共用) */
         .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.5);
+            background: rgba(15, 23, 42, 0.55);
             align-items: center;
             justify-content: center;
             padding: 20px;
@@ -253,7 +277,7 @@
         .modal-box {
             background: #fff;
             width: 100%;
-            max-width: 480px;
+            max-width: 460px;
             border-radius: 16px;
             padding: 24px;
             box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
@@ -280,8 +304,60 @@
             font-size: 1.5rem;
             cursor: pointer;
             color: var(--text-muted);
+            line-height: 1;
         }
 
+        /* 建立帳號表單樣式 */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        /* 詳情內容 */
         .detail-row {
             margin-bottom: 12px;
             font-size: 0.95rem;
@@ -316,15 +392,18 @@
 
 <div class="container">
     <header>
-        <h1>🔍 讀書會成員查詢</h1>
-        <p>共讀書目：《原子習慣》（全書 320 頁）｜點擊成員卡片可查看詳細筆記</p>
+        <div class="header-text">
+            <h1>📚 讀書會成員系統</h1>
+            <p>共讀書目：《原子習慣》（全書 320 頁）</p>
+        </div>
+        <button id="openRegisterBtn" class="btn-add-member">➕ 加入成員 / 建立帳號</button>
     </header>
 
     <!-- 搜尋與篩選控制區 -->
     <section class="search-panel">
         <div class="search-input-wrapper">
             <span class="search-icon">🔎</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="輸入成員暱稱、組別或心得關鍵字查詢...">
+            <input type="text" id="searchInput" class="search-input" placeholder="輸入成員暱稱、編號 (如 M01)、組別或心得查詢...">
         </div>
         <div class="filter-tags">
             <span class="filter-label">狀態篩選：</span>
@@ -341,26 +420,63 @@
     <section id="memberGrid" class="member-grid"></section>
 </div>
 
-<!-- 成員詳細資料彈窗 -->
+<!-- 1. 加入成員（建立帳號）彈窗 -->
+<div id="registerModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2 style="font-size: 1.25rem; color: var(--primary);">✨ 建立讀書會成員帳號</h2>
+            <button id="closeRegisterModal" class="close-btn">&times;</button>
+        </div>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="regName">成員名稱 / 暱稱 *</label>
+                <input type="text" id="regName" class="form-control" placeholder="請輸入你的名字或暱稱" required>
+                <div id="nameError" class="error-msg">這個名稱已經有人使用了，請換一個暱稱！</div>
+            </div>
+            <div class="form-group">
+                <label for="regGroup">所屬分組</label>
+                <select id="regGroup" class="form-control">
+                    <option value="A組">A組（早鳥衝刺組）</option>
+                    <option value="B組">B組（下班共讀組）</option>
+                    <option value="C組">C組（週末精讀組）</option>
+                    <option value="自由組">自由組</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="regPage">目前閱讀頁數（全書 320 頁）</label>
+                <input type="number" id="regPage" class="form-control" value="0" min="0" max="320" required>
+            </div>
+            <div class="form-group">
+                <label for="regNote">自我介紹或閱讀目標（選填）</label>
+                <input type="text" id="regNote" class="form-control" placeholder="例如：大家好！希望這期能順利完讀～">
+            </div>
+            <button type="submit" class="btn-submit">確認建立並加入</button>
+        </form>
+    </div>
+</div>
+
+<!-- 2. 成員詳細資料彈窗 -->
 <div id="detailModal" class="modal-overlay">
     <div class="modal-box">
         <div class="modal-header">
             <h2 id="modalName" style="font-size: 1.25rem; color: var(--primary);">成員名稱</h2>
-            <button id="closeModal" class="close-btn">&times;</button>
+            <button id="closeDetailModal" class="close-btn">&times;</button>
         </div>
         <div id="modalContent"></div>
     </div>
 </div>
 
 <script>
-    // 模擬讀書會成員資料庫
-    const membersData = [
+    const TOTAL_BOOK_PAGES = 320;
+
+    // 預設模擬成員資料庫
+    const defaultMembers = [
         {
             id: "M01",
             name: "陳小明",
             group: "A組",
             currentPage: 240,
-            totalPage: 320,
+            totalPage: TOTAL_BOOK_PAGES,
             lastUpdated: "2026-12-03 14:20",
             note: "第11章講『精通習慣由重複開始』很有感，決定每天只寫50字程式開始。"
         },
@@ -369,7 +485,7 @@
             name: "林佳佳",
             group: "A組",
             currentPage: 320,
-            totalPage: 320,
+            totalPage: TOTAL_BOOK_PAGES,
             lastUpdated: "2026-12-03 10:15",
             note: "全書完讀！習慣追蹤器的概念非常適合用在我們這個讀書會網站。"
         },
@@ -378,7 +494,7 @@
             name: "王阿華",
             group: "B組",
             currentPage: 96,
-            totalPage: 320,
+            totalPage: TOTAL_BOOK_PAGES,
             lastUpdated: "2026-12-02 21:05",
             note: "目前讀到環境設計，已經把手機放去客廳充電了。"
         },
@@ -387,36 +503,46 @@
             name: "張大壯",
             group: "B組",
             currentPage: 45,
-            totalPage: 320,
+            totalPage: TOTAL_BOOK_PAGES,
             lastUpdated: "2026-12-01 19:30",
             note: "這週加班比較多，預計週末一次補齊到第100頁！"
-        },
-        {
-            id: "M05",
-            name: "李小美",
-            group: "C組",
-            currentPage: 192,
-            totalPage: 320,
-            lastUpdated: "2026-12-03 08:45",
-            note: "兩分鐘法則真的有效，每天先翻開書讀兩分鐘就會繼續讀下去了。"
-        },
-        {
-            id: "M06",
-            name: "周杰倫",
-            group: "C組",
-            currentPage: 320,
-            totalPage: 320,
-            lastUpdated: "2026-12-02 23:10",
-            note: "哎喲不錯喔，比預期提早三天讀完！"
         }
     ];
+
+    // 從瀏覽器讀取已儲存的成員資料，若無則載入預設資料
+    let membersData = JSON.parse(localStorage.getItem('bookClubUsers')) || defaultMembers;
 
     let currentFilter = 'all';
     const searchInput = document.getElementById('searchInput');
     const memberGrid = document.getElementById('memberGrid');
     const resultCount = document.getElementById('resultCount');
     const filterButtons = document.querySelectorAll('.tag-btn');
-    const modal = document.getElementById('detailModal');
+
+    // 彈窗元素
+    const registerModal = document.getElementById('registerModal');
+    const detailModal = document.getElementById('detailModal');
+    const registerForm = document.getElementById('registerForm');
+    const nameError = document.getElementById('nameError');
+
+    // 取得目前時間字串
+    function getNowString() {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    // 自動產生下一個成員編號 (例如 M05, M06...)
+    function generateNextId() {
+        const nextNum = membersData.length + 1;
+        return 'M' + String(nextNum).padStart(2, '0');
+    }
+
+    // 防止 XSS 跳脫處理
+    function escapeHTML(str) {
+        return String(str).replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[tag]));
+    }
 
     // 判斷狀態標籤
     function getStatusInfo(percent) {
@@ -432,11 +558,7 @@
         const filtered = membersData.filter(member => {
             const percent = Math.round((member.currentPage / member.totalPage) * 100);
             const status = getStatusInfo(percent);
-
-            // 1. 狀態篩選檢查
             const matchFilter = currentFilter === 'all' || status.type === currentFilter;
-
-            // 2. 關鍵字搜尋檢查（可搜姓名、編號、組別、筆記內容）
             const matchKeyword =
                 member.name.toLowerCase().includes(keyword) ||
                 member.id.toLowerCase().includes(keyword) ||
@@ -449,14 +571,15 @@
         resultCount.textContent = `共找到 ${filtered.length} 位成員`;
 
         if (filtered.length === 0) {
-            memberGrid.innerHTML = `<div class="empty-state">找不到符合條件的成員，請嘗試其他關鍵字或篩選條件。</div>`;
+            memberGrid.innerHTML = `<div class="empty-state">找不到符合條件的成員，可以點擊右上角「加入成員」建立新帳號！</div>`;
             return;
         }
 
         memberGrid.innerHTML = filtered.map(member => {
             const percent = Math.min(100, Math.round((member.currentPage / member.totalPage) * 100));
             const status = getStatusInfo(percent);
-            const firstChar = member.name.charAt(0);
+            const safeName = escapeHTML(member.name);
+            const firstChar = safeName.charAt(0);
 
             return `
                 <div class="member-card" onclick="openMemberDetail('${member.id}')">
@@ -464,7 +587,7 @@
                         <div class="card-top">
                             <div class="avatar">${firstChar}</div>
                             <div class="info">
-                                <h3>${member.name} <small style="color:#94a3b8; font-weight:normal;">(${member.group})</small></h3>
+                                <h3>${safeName} <small style="color:#94a3b8; font-weight:normal;">(${escapeHTML(member.group)})</small></h3>
                                 <span class="badge ${status.className}">${status.label}</span>
                             </div>
                         </div>
@@ -480,12 +603,60 @@
                     </div>
                     <div class="card-footer">
                         <span>編號：${member.id}</span>
-                        <span>點擊查看心得 &rarr;</span>
+                        <span>點擊查看詳情 &rarr;</span>
                     </div>
                 </div>
             `;
         }).join('');
     }
+
+    // 開啟與關閉「建立帳號」彈窗
+    document.getElementById('openRegisterBtn').addEventListener('click', () => {
+        nameError.style.display = 'none';
+        registerForm.reset();
+        registerModal.classList.add('open');
+        document.getElementById('regName').focus();
+    });
+
+    document.getElementById('closeRegisterModal').addEventListener('click', () => {
+        registerModal.classList.remove('open');
+    });
+
+    // 處理建立帳號表單送出
+    registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('regName').value.trim();
+        const groupInput = document.getElementById('regGroup').value;
+        const pageInput = parseInt(document.getElementById('regPage').value, 10) || 0;
+        const noteInput = document.getElementById('regNote').value.trim();
+
+        // 檢查暱稱是否重複
+        const isDuplicate = membersData.some(m => m.name.toLowerCase() === nameInput.toLowerCase());
+        if (isDuplicate) {
+            nameError.style.display = 'block';
+            return;
+        }
+
+        const newMember = {
+            id: generateNextId(),
+            name: nameInput,
+            group: groupInput,
+            currentPage: Math.min(TOTAL_BOOK_PAGES, Math.max(0, pageInput)),
+            totalPage: TOTAL_BOOK_PAGES,
+            lastUpdated: getNowString(),
+            note: noteInput || "剛加入讀書會，請多多指教！"
+        };
+
+        // 將新成員加到列表最前面並儲存
+        membersData.unshift(newMember);
+        localStorage.setItem('bookClubUsers', JSON.stringify(membersData));
+
+        // 關閉視窗、清空搜尋框並重新渲染畫面
+        registerModal.classList.remove('open');
+        searchInput.value = '';
+        renderMembers();
+        alert(`🎉 歡迎 ${newMember.name} 加入！你的專屬成員編號為 ${newMember.id}`);
+    });
 
     // 開啟成員詳情彈窗
     function openMemberDetail(memberId) {
@@ -500,24 +671,27 @@
                 <div>第 <strong>${member.currentPage}</strong> 頁 / 共 ${member.totalPage} 頁（完成率 <strong>${percent}%</strong>）</div>
             </div>
             <div class="detail-row">
-                <span class="detail-label">最後打卡時間</span>
+                <span class="detail-label">加入 / 最後更新時間</span>
                 <div>${member.lastUpdated}</div>
             </div>
             <div class="detail-row">
-                <span class="detail-label">最新閱讀心得</span>
-                <div class="note-box">${member.note || '這位成員還沒有留下心得喔！'}</div>
+                <span class="detail-label">閱讀心得 / 宣言</span>
+                <div class="note-box">${escapeHTML(member.note)}</div>
             </div>
         `;
-        modal.classList.add('open');
+        detailModal.classList.add('open');
     }
 
-    // 關閉彈窗事件
-    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.remove('open');
+    // 關閉詳情彈窗
+    document.getElementById('closeDetailModal').addEventListener('click', () => detailModal.classList.remove('open'));
+    
+    // 點擊灰色背景關閉彈窗
+    window.addEventListener('click', (e) => {
+        if (e.target === registerModal) registerModal.classList.remove('open');
+        if (e.target === detailModal) detailModal.classList.remove('open');
     });
 
-    // 綁定篩選標籤點擊
+    // 篩選按鈕與搜尋框事件
     filterButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             filterButtons.forEach(b => b.classList.remove('active'));
@@ -527,10 +701,9 @@
         });
     });
 
-    // 綁定即時搜尋輸入
     searchInput.addEventListener('input', renderMembers);
 
-    // 初始畫面渲染
+    // 初始渲染
     renderMembers();
 </script>
 
