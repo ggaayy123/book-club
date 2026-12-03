@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>線上讀書會 - 成員查詢系統</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #eef2ff;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 24px 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* 查詢與篩選區塊 */
+        .search-panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        /* 快速篩選標籤 */
+        .filter-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+
+        .tag-btn {
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .tag-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .tag-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .result-count {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        /* 成員卡片網格 */
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .member-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .member-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+            border-color: var(--primary);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .info h3 {
+            font-size: 1.05rem;
+            margin-bottom: 2px;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .badge-done { background: #dcfce7; color: #166534; }
+        .badge-good { background: #e0e7ff; color: #3730a3; }
+        .badge-behind { background: #fee2e2; color: #991b1b; }
+
+        .progress-section {
+            margin-bottom: 12px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 999px;
+        }
+
+        .card-footer {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 成員詳情彈窗 (Modal) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .detail-row {
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            font-size: 0.85rem;
+        }
+
+        .note-box {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 4px;
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            background: var(--card-bg);
+            border-radius: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🔍 讀書會成員查詢</h1>
+        <p>共讀書目：《原子習慣》（全書 320 頁）｜點擊成員卡片可查看詳細筆記</p>
+    </header>
+
+    <!-- 搜尋與篩選控制區 -->
+    <section class="search-panel">
+        <div class="search-input-wrapper">
+            <span class="search-icon">🔎</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="輸入成員暱稱、組別或心得關鍵字查詢...">
+        </div>
+        <div class="filter-tags">
+            <span class="filter-label">狀態篩選：</span>
+            <button class="tag-btn active" data-filter="all">全部成員</button>
+            <button class="tag-btn" data-filter="done">🎉 已完讀 (100%)</button>
+            <button class="tag-btn" data-filter="good">🔥 進度領先 (≥50%)</button>
+            <button class="tag-btn" data-filter="behind">🐢 需加油 (<50%)</button>
+        </div>
+    </section>
+
+    <div id="resultCount" class="result-count"></div>
+
+    <!-- 成員列表區 -->
+    <section id="memberGrid" class="member-grid"></section>
+</div>
+
+<!-- 成員詳細資料彈窗 -->
+<div id="detailModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2 id="modalName" style="font-size: 1.25rem; color: var(--primary);">成員名稱</h2>
+            <button id="closeModal" class="close-btn">&times;</button>
+        </div>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<script>
+    // 模擬讀書會成員資料庫
+    const membersData = [
+        {
+            id: "M01",
+            name: "陳小明",
+            group: "A組",
+            currentPage: 240,
+            totalPage: 320,
+            lastUpdated: "2026-12-03 14:20",
+            note: "第11章講『精通習慣由重複開始』很有感，決定每天只寫50字程式開始。"
+        },
+        {
+            id: "M02",
+            name: "林佳佳",
+            group: "A組",
+            currentPage: 320,
+            totalPage: 320,
+            lastUpdated: "2026-12-03 10:15",
+            note: "全書完讀！習慣追蹤器的概念非常適合用在我們這個讀書會網站。"
+        },
+        {
+            id: "M03",
+            name: "王阿華",
+            group: "B組",
+            currentPage: 96,
+            totalPage: 320,
+            lastUpdated: "2026-12-02 21:05",
+            note: "目前讀到環境設計，已經把手機放去客廳充電了。"
+        },
+        {
+            id: "M04",
+            name: "張大壯",
+            group: "B組",
+            currentPage: 45,
+            totalPage: 320,
+            lastUpdated: "2026-12-01 19:30",
+            note: "這週加班比較多，預計週末一次補齊到第100頁！"
+        },
+        {
+            id: "M05",
+            name: "李小美",
+            group: "C組",
+            currentPage: 192,
+            totalPage: 320,
+            lastUpdated: "2026-12-03 08:45",
+            note: "兩分鐘法則真的有效，每天先翻開書讀兩分鐘就會繼續讀下去了。"
+        },
+        {
+            id: "M06",
+            name: "周杰倫",
+            group: "C組",
+            currentPage: 320,
+            totalPage: 320,
+            lastUpdated: "2026-12-02 23:10",
+            note: "哎喲不錯喔，比預期提早三天讀完！"
+        }
+    ];
+
+    let currentFilter = 'all';
+    const searchInput = document.getElementById('searchInput');
+    const memberGrid = document.getElementById('memberGrid');
+    const resultCount = document.getElementById('resultCount');
+    const filterButtons = document.querySelectorAll('.tag-btn');
+    const modal = document.getElementById('detailModal');
+
+    // 判斷狀態標籤
+    function getStatusInfo(percent) {
+        if (percent >= 100) return { label: '已完讀', className: 'badge-done', type: 'done' };
+        if (percent >= 50) return { label: '進度領先', className: 'badge-good', type: 'good' };
+        return { label: '需加油', className: 'badge-behind', type: 'behind' };
+    }
+
+    // 渲染成員卡片
+    function renderMembers() {
+        const keyword = searchInput.value.trim().toLowerCase();
+
+        const filtered = membersData.filter(member => {
+            const percent = Math.round((member.currentPage / member.totalPage) * 100);
+            const status = getStatusInfo(percent);
+
+            // 1. 狀態篩選檢查
+            const matchFilter = currentFilter === 'all' || status.type === currentFilter;
+
+            // 2. 關鍵字搜尋檢查（可搜姓名、編號、組別、筆記內容）
+            const matchKeyword =
+                member.name.toLowerCase().includes(keyword) ||
+                member.id.toLowerCase().includes(keyword) ||
+                member.group.toLowerCase().includes(keyword) ||
+                member.note.toLowerCase().includes(keyword);
+
+            return matchFilter && matchKeyword;
+        });
+
+        resultCount.textContent = `共找到 ${filtered.length} 位成員`;
+
+        if (filtered.length === 0) {
+            memberGrid.innerHTML = `<div class="empty-state">找不到符合條件的成員，請嘗試其他關鍵字或篩選條件。</div>`;
+            return;
+        }
+
+        memberGrid.innerHTML = filtered.map(member => {
+            const percent = Math.min(100, Math.round((member.currentPage / member.totalPage) * 100));
+            const status = getStatusInfo(percent);
+            const firstChar = member.name.charAt(0);
+
+            return `
+                <div class="member-card" onclick="openMemberDetail('${member.id}')">
+                    <div>
+                        <div class="card-top">
+                            <div class="avatar">${firstChar}</div>
+                            <div class="info">
+                                <h3>${member.name} <small style="color:#94a3b8; font-weight:normal;">(${member.group})</small></h3>
+                                <span class="badge ${status.className}">${status.label}</span>
+                            </div>
+                        </div>
+                        <div class="progress-section">
+                            <div class="progress-text">
+                                <span>閱讀進度</span>
+                                <strong>${percent}% (${member.currentPage}/${member.totalPage}頁)</strong>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percent}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span>編號：${member.id}</span>
+                        <span>點擊查看心得 &rarr;</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // 開啟成員詳情彈窗
+    function openMemberDetail(memberId) {
+        const member = membersData.find(m => m.id === memberId);
+        if (!member) return;
+
+        const percent = Math.min(100, Math.round((member.currentPage / member.totalPage) * 100));
+        document.getElementById('modalName').textContent = `${member.name}（${member.id} / ${member.group}）`;
+        document.getElementById('modalContent').innerHTML = `
+            <div class="detail-row">
+                <span class="detail-label">目前閱讀進度</span>
+                <div>第 <strong>${member.currentPage}</strong> 頁 / 共 ${member.totalPage} 頁（完成率 <strong>${percent}%</strong>）</div>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">最後打卡時間</span>
+                <div>${member.lastUpdated}</div>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">最新閱讀心得</span>
+                <div class="note-box">${member.note || '這位成員還沒有留下心得喔！'}</div>
+            </div>
+        `;
+        modal.classList.add('open');
+    }
+
+    // 關閉彈窗事件
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+    });
+
+    // 綁定篩選標籤點擊
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            renderMembers();
+        });
+    });
+
+    // 綁定即時搜尋輸入
+    searchInput.addEventListener('input', renderMembers);
+
+    // 初始畫面渲染
+    renderMembers();
+</script>
+
+</body>
+</html>
