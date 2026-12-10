@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>線上讀書會 - 成員與進度紀錄系統</title>
+    <title>線上讀書會進度追蹤系統</title>
     <style>
         :root {
             --primary: #4f46e5;
@@ -33,7 +33,7 @@
         }
 
         .container {
-            max-width: 820px;
+            max-width: 840px;
             margin: 0 auto;
         }
 
@@ -101,7 +101,7 @@
             background-color: var(--success-hover);
         }
 
-        /* 查詢與篩選區塊 */
+        /* 查詢、篩選與排序區塊 */
         .search-panel {
             background: var(--card-bg);
             padding: 20px;
@@ -110,9 +110,17 @@
             margin-bottom: 20px;
         }
 
+        .search-sort-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
         .search-input-wrapper {
             position: relative;
-            margin-bottom: 14px;
+            flex: 1;
+            min-width: 220px;
         }
 
         .search-input {
@@ -120,7 +128,7 @@
             padding: 12px 16px 12px 42px;
             border: 2px solid var(--border);
             border-radius: 10px;
-            font-size: 1rem;
+            font-size: 0.98rem;
             transition: border-color 0.2s;
         }
 
@@ -136,6 +144,23 @@
             transform: translateY(-50%);
             font-size: 1.1rem;
             color: var(--text-muted);
+        }
+
+        .sort-select {
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background-color: #fff;
+            color: var(--text-main);
+            cursor: pointer;
+            min-width: 195px;
+            font-weight: 500;
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: var(--primary);
         }
 
         /* 快速篩選標籤 */
@@ -175,17 +200,22 @@
             font-weight: 600;
         }
 
-        .result-count {
+        .result-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             font-size: 0.9rem;
             color: var(--text-muted);
             margin-bottom: 12px;
-            padding-left: 4px;
+            padding: 0 4px;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         /* 成員卡片網格 */
         .member-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
             gap: 16px;
         }
 
@@ -200,6 +230,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            position: relative;
         }
 
         .member-card:hover {
@@ -208,11 +239,21 @@
             border-color: var(--primary);
         }
 
+        .rank-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
         .card-top {
             display: flex;
             align-items: center;
             gap: 12px;
             margin-bottom: 14px;
+            padding-right: 28px;
         }
 
         .avatar {
@@ -268,7 +309,6 @@
 
         .progress-fill {
             height: 100%;
-            background: var(--primary);
             border-radius: 999px;
             transition: width 0.3s ease;
         }
@@ -450,7 +490,7 @@
 <div class="container">
     <header>
         <div class="header-text">
-            <h1>📚 讀書會進度系統</h1>
+            <h1>📚 讀書會進度追蹤系統</h1>
             <p>共讀書目：《原子習慣》（全書 320 頁）</p>
         </div>
         <div class="header-actions">
@@ -459,11 +499,19 @@
         </div>
     </header>
 
-    <!-- 搜尋與篩選控制區 -->
+    <!-- 搜尋、排序與篩選控制區 -->
     <section class="search-panel">
-        <div class="search-input-wrapper">
-            <span class="search-icon">🔎</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="輸入成員暱稱、編號 (如 M01)、組別或心得查詢...">
+        <div class="search-sort-row">
+            <div class="search-input-wrapper">
+                <span class="search-icon">🔎</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="輸入成員暱稱、編號 (如 M01)、組別或心得查詢...">
+            </div>
+            <select id="sortSelect" class="sort-select" aria-label="排序方式">
+                <option value="desc">🏆 進度：由高到低</option>
+                <option value="asc">🐢 進度：由低到高</option>
+                <option value="recent">🕒 更新時間：最新優先</option>
+                <option value="id">🆔 成員編號：由小到大</option>
+            </select>
         </div>
         <div class="filter-tags">
             <span class="filter-label">狀態篩選：</span>
@@ -474,7 +522,10 @@
         </div>
     </section>
 
-    <div id="resultCount" class="result-count"></div>
+    <div class="result-bar">
+        <span id="resultCount"></span>
+        <span id="avgProgress"></span>
+    </div>
 
     <!-- 成員列表區 -->
     <section id="memberGrid" class="member-grid"></section>
@@ -555,7 +606,7 @@
 <script>
     const TOTAL_BOOK_PAGES = 320;
 
-    // 預設模擬成員資料庫（含歷史紀錄）
+    // 預設模擬成員資料庫
     const defaultMembers = [
         {
             id: "M01",
@@ -608,7 +659,7 @@
         }
     ];
 
-    // 讀取本機資料並確保舊資料也有 history 陣列
+    // 讀取本機資料並相容舊格式
     let membersData = JSON.parse(localStorage.getItem('bookClubUsers')) || defaultMembers;
     membersData = membersData.map(m => ({
         ...m,
@@ -619,8 +670,10 @@
 
     let currentFilter = 'all';
     const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
     const memberGrid = document.getElementById('memberGrid');
     const resultCount = document.getElementById('resultCount');
+    const avgProgress = document.getElementById('avgProgress');
     const filterButtons = document.querySelectorAll('.tag-btn');
 
     // 彈窗與表單元素
@@ -652,20 +705,22 @@
     }
 
     function getStatusInfo(percent) {
-        if (percent >= 100) return { label: '已完讀', className: 'badge-done', type: 'done' };
-        if (percent >= 50) return { label: '進度領先', className: 'badge-good', type: 'good' };
-        return { label: '需加油', className: 'badge-behind', type: 'behind' };
+        if (percent >= 100) return { label: '已完讀', className: 'badge-done', type: 'done', color: '#10b981' };
+        if (percent >= 50) return { label: '進度領先', className: 'badge-good', type: 'good', color: '#4f46e5' };
+        return { label: '需加油', className: 'badge-behind', type: 'behind', color: '#f59e0b' };
     }
 
     function saveData() {
         localStorage.setItem('bookClubUsers', JSON.stringify(membersData));
     }
 
-    // 渲染成員卡片
+    // 渲染成員卡片（含查詢、篩選與排序）
     function renderMembers() {
         const keyword = searchInput.value.trim().toLowerCase();
+        const sortBy = sortSelect.value;
 
-        const filtered = membersData.filter(member => {
+        // 1. 查詢與狀態篩選
+        let filtered = membersData.filter(member => {
             const percent = Math.round((member.currentPage / member.totalPage) * 100);
             const status = getStatusInfo(percent);
             const matchFilter = currentFilter === 'all' || status.type === currentFilter;
@@ -678,21 +733,48 @@
             return matchFilter && matchKeyword;
         });
 
-        resultCount.textContent = `共找到 ${filtered.length} 位成員`;
+        // 2. 依選擇的條件排序
+        filtered.sort((a, b) => {
+            const pctA = a.currentPage / a.totalPage;
+            const pctB = b.currentPage / b.totalPage;
+            if (sortBy === 'desc') return pctB - pctA || b.lastUpdated.localeCompare(a.lastUpdated);
+            if (sortBy === 'asc') return pctA - pctB || a.lastUpdated.localeCompare(b.lastUpdated);
+            if (sortBy === 'recent') return b.lastUpdated.localeCompare(a.lastUpdated);
+            if (sortBy === 'id') return a.id.localeCompare(b.id);
+            return 0;
+        });
+
+        // 計算全體平均進度
+        resultCount.textContent = `共顯示 ${filtered.length} 位成員`;
+        if (filtered.length > 0) {
+            const totalPct = filtered.reduce((sum, m) => sum + (m.currentPage / m.totalPage) * 100, 0);
+            const avg = Math.round(totalPct / filtered.length);
+            avgProgress.textContent = `📊 目前列表平均進度：${avg}%`;
+        } else {
+            avgProgress.textContent = '';
+        }
 
         if (filtered.length === 0) {
             memberGrid.innerHTML = `<div class="empty-state">找不到符合條件的成員，可以點擊右上角「加入成員」建立新帳號！</div>`;
             return;
         }
 
-        memberGrid.innerHTML = filtered.map(member => {
+        const medals = ['🥇', '🥈', '🥉'];
+
+        memberGrid.innerHTML = filtered.map((member, index) => {
             const percent = Math.min(100, Math.round((member.currentPage / member.totalPage) * 100));
             const status = getStatusInfo(percent);
             const safeName = escapeHTML(member.name);
             const firstChar = safeName.charAt(0);
 
+            // 只有在「進度由高到低」排序時顯示前三名獎牌
+            const rankDisplay = (sortBy === 'desc' && index < 3)
+                ? `<span class="rank-badge" title="第 ${index + 1} 名">${medals[index]}</span>`
+                : '';
+
             return `
                 <div class="member-card" onclick="openMemberDetail('${member.id}')">
+                    ${rankDisplay}
                     <div>
                         <div class="card-top">
                             <div class="avatar">${firstChar}</div>
@@ -707,7 +789,7 @@
                                 <strong>${percent}% (${member.currentPage}/${member.totalPage}頁)</strong>
                             </div>
                             <div class="progress-bar">
-                                <div class="progress-fill" style="width: ${percent}%;"></div>
+                                <div class="progress-fill" style="width: ${percent}%; background-color: ${status.color};"></div>
                             </div>
                         </div>
                     </div>
@@ -720,14 +802,13 @@
         }).join('');
     }
 
-    // 開啟「紀錄進度」彈窗（可指定預設選中的成員 ID）
+    // 開啟「紀錄進度」彈窗
     function openProgressModal(preselectId = null) {
         if (membersData.length === 0) {
             alert('目前還沒有任何成員，請先點擊「加入成員」建立帳號！');
             return;
         }
 
-        // 填入成員下拉選單
         progMemberSelect.innerHTML = membersData.map(m =>
             `<option value="${m.id}">${escapeHTML(m.name)} (${m.id} / 目前第 ${m.currentPage} 頁)</option>`
         ).join('');
@@ -743,7 +824,6 @@
         progPageInput.focus();
     }
 
-    // 根據選中的成員更新目前頁數提示
     function updateProgressHint() {
         const selected = membersData.find(m => m.id === progMemberSelect.value);
         if (selected) {
@@ -753,11 +833,9 @@
     }
 
     progMemberSelect.addEventListener('change', updateProgressHint);
-
     document.getElementById('openProgressBtn').addEventListener('click', () => openProgressModal());
     document.getElementById('closeProgressModal').addEventListener('click', () => progressModal.classList.remove('open'));
 
-    // 處理「紀錄進度」表單送出
     progressForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const memberId = progMemberSelect.value;
@@ -770,7 +848,6 @@
         const safePage = Math.min(TOTAL_BOOK_PAGES, Math.max(0, newPage));
         const nowStr = getNowString();
 
-        // 更新最新狀態並寫入歷史紀錄最前面
         member.currentPage = safePage;
         member.lastUpdated = nowStr;
         if (newNote) {
@@ -788,7 +865,7 @@
         alert(`✅ 已成功紀錄 ${member.name} 的最新進度（第 ${safePage} 頁）！`);
     });
 
-    // 開啟與關閉「建立帳號」彈窗
+    // 建立帳號彈窗事件
     document.getElementById('openRegisterBtn').addEventListener('click', () => {
         nameError.style.display = 'none';
         registerForm.reset();
@@ -800,7 +877,6 @@
         registerModal.classList.remove('open');
     });
 
-    // 處理「建立帳號」表單送出
     registerForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const nameInput = document.getElementById('regName').value.trim();
@@ -840,7 +916,7 @@
         alert(`🎉 歡迎 ${newMember.name} 加入！你的專屬成員編號為 ${newMember.id}`);
     });
 
-    // 開啟成員詳情與歷史紀錄彈窗
+    // 成員詳情與歷史紀錄彈窗
     function openMemberDetail(memberId) {
         const member = membersData.find(m => m.id === memberId);
         if (!member) return;
@@ -876,14 +952,13 @@
 
     document.getElementById('closeDetailModal').addEventListener('click', () => detailModal.classList.remove('open'));
 
-    // 點擊灰色背景關閉彈窗
     window.addEventListener('click', (e) => {
         if (e.target === progressModal) progressModal.classList.remove('open');
         if (e.target === registerModal) registerModal.classList.remove('open');
         if (e.target === detailModal) detailModal.classList.remove('open');
     });
 
-    // 篩選按鈕與搜尋框事件
+    // 篩選、搜尋、排序事件綁定
     filterButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             filterButtons.forEach(b => b.classList.remove('active'));
@@ -894,6 +969,7 @@
     });
 
     searchInput.addEventListener('input', renderMembers);
+    sortSelect.addEventListener('change', renderMembers);
 
     // 初始渲染
     renderMembers();
