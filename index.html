@@ -4,23 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>線上讀書會進度追蹤系統</title>
-    <!-- 引入思源宋體與思源黑體提升書卷質感 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-light: #eef2ff;
-            --accent: #d97706;
-            --accent-light: #fef3c7;
-            --success: #059669;
-            --success-light: #d1fae5;
-            --glass-bg: rgba(255, 255, 255, 0.84);
-            --glass-border: rgba(255, 255, 255, 0.75);
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border: rgba(203, 213, 225, 0.7);
+            --primary: #818cf8;
+            --primary-strong: #6366f1;
+            --primary-light: rgba(129, 140, 248, 0.16);
+            --accent: #fbbf24;
+            --success: #34d399;
+            --success-strong: #10b981;
+            --glass-bg: rgba(23, 32, 51, 0.76);
+            --glass-hover: rgba(30, 41, 66, 0.88);
+            --glass-border: rgba(148, 163, 184, 0.18);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.24);
         }
 
         * {
@@ -35,45 +35,29 @@
             color: var(--text-main);
             padding: 28px 20px 60px;
             line-height: 1.6;
-            /* 晨光書房多層次漸層 + 細微點陣紙張紋理 */
-            background-color: #f6f3ee;
+            /* 極簡靜謐星空背景：深邃夜空漸層 + 稀疏微細星點 */
+            background-color: #0b1120;
             background-image:
-                radial-gradient(at 10% 10%, rgba(253, 230, 138, 0.45) 0px, transparent 50%),
-                radial-gradient(at 90% 15%, rgba(199, 210, 254, 0.55) 0px, transparent 50%),
-                radial-gradient(at 80% 85%, rgba(254, 215, 170, 0.4) 0px, transparent 50%),
-                radial-gradient(at 15% 85%, rgba(221, 214, 254, 0.45) 0px, transparent 50%),
-                radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+                radial-gradient(circle at 82% 12%, rgba(99, 102, 241, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 18% 82%, rgba(56, 189, 248, 0.09) 0%, transparent 45%),
+                radial-gradient(1.5px 1.5px at 45px 65px, rgba(255, 255, 255, 0.65), transparent),
+                radial-gradient(1px 1px at 170px 140px, rgba(226, 232, 240, 0.45), transparent),
+                radial-gradient(1.5px 1.5px at 260px 40px, rgba(253, 230, 138, 0.55), transparent),
+                radial-gradient(1px 1px at 90px 230px, rgba(255, 255, 255, 0.35), transparent),
+                radial-gradient(1px 1px at 310px 210px, rgba(199, 210, 254, 0.45), transparent),
+                linear-gradient(165deg, #090d16 0%, #0f172a 52%, #161e35 100%);
+            background-size:
+                100% 100%,
+                100% 100%,
+                340px 280px,
+                290px 250px,
+                410px 330px,
+                260px 310px,
+                370px 290px,
+                100% 100%;
             background-attachment: fixed;
             position: relative;
             overflow-x: hidden;
-        }
-
-        /* 裝飾性柔焦背景光球 */
-        body::before,
-        body::after {
-            content: "";
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(70px);
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        body::before {
-            width: 340px;
-            height: 340px;
-            background: rgba(251, 191, 36, 0.22);
-            top: -80px;
-            left: -80px;
-        }
-
-        body::after {
-            width: 380px;
-            height: 380px;
-            background: rgba(99, 102, 241, 0.18);
-            bottom: -100px;
-            right: -80px;
         }
 
         .container {
@@ -95,20 +79,20 @@
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid var(--glass-border);
             border-radius: 20px;
-            box-shadow: 0 10px 30px -10px rgba(30, 41, 59, 0.08);
+            box-shadow: 0 14px 32px -10px rgba(2, 6, 23, 0.55);
             position: relative;
             overflow: hidden;
         }
 
-        /* 頁首頂部漸層飾條 */
+        /* 頁首頂部極細星光飾條 */
         header::before {
             content: "";
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #f59e0b, #6366f1, #10b981);
+            height: 3px;
+            background: linear-gradient(90deg, rgba(129, 140, 248, 0.2), #818cf8, #fde68a, rgba(52, 211, 153, 0.3));
         }
 
         .header-text {
@@ -117,25 +101,11 @@
             gap: 6px;
         }
 
-        .book-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            width: fit-content;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--accent);
-            background: var(--accent-light);
-            padding: 3px 10px;
-            border-radius: 999px;
-            letter-spacing: 0.5px;
-        }
-
         .header-text h1 {
             font-family: "Noto Serif TC", serif;
-            font-size: 1.75rem;
+            font-size: 1.78rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #c7d2fe 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: 0.5px;
@@ -143,7 +113,7 @@
 
         .header-text p {
             color: var(--text-muted);
-            font-size: 0.93rem;
+            font-size: 0.94rem;
         }
 
         .header-actions {
@@ -174,23 +144,23 @@
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
-            color: white;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.32);
         }
 
         .btn-primary:hover {
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.38);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
         }
 
         .btn-success {
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
         }
 
         .btn-success:hover {
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.38);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
         }
 
         /* 查詢、排序與篩選面板 */
@@ -201,7 +171,7 @@
             border: 1px solid var(--glass-border);
             padding: 20px 24px;
             border-radius: 20px;
-            box-shadow: 0 8px 24px -8px rgba(30, 41, 59, 0.06);
+            box-shadow: 0 12px 28px -10px rgba(2, 6, 23, 0.45);
             margin-bottom: 18px;
         }
 
@@ -221,18 +191,23 @@
         .search-input {
             width: 100%;
             padding: 11px 16px 11px 42px;
-            border: 1.5px solid var(--border);
-            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.72);
+            color: var(--text-main);
             border-radius: 12px;
             font-size: 0.96rem;
             transition: all 0.2s;
         }
 
+        .search-input::placeholder {
+            color: #64748b;
+        }
+
         .search-input:focus {
             outline: none;
             border-color: var(--primary);
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+            background: rgba(15, 23, 42, 0.92);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.18);
         }
 
         .search-icon {
@@ -246,10 +221,10 @@
 
         .sort-select {
             padding: 11px 14px;
-            border: 1.5px solid var(--border);
+            border: 1px solid var(--border);
             border-radius: 12px;
             font-size: 0.94rem;
-            background-color: rgba(255, 255, 255, 0.9);
+            background-color: rgba(15, 23, 42, 0.72);
             color: var(--text-main);
             cursor: pointer;
             min-width: 205px;
@@ -260,7 +235,13 @@
         .sort-select:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.18);
+        }
+
+        .sort-select option,
+        .form-control option {
+            background-color: #0f172a;
+            color: #f1f5f9;
         }
 
         /* 快速篩選標籤 */
@@ -281,25 +262,26 @@
         .tag-btn {
             padding: 6px 14px;
             border: 1px solid var(--border);
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(15, 23, 42, 0.55);
             border-radius: 999px;
             font-size: 0.85rem;
             cursor: pointer;
-            color: var(--text-main);
+            color: #cbd5e1;
             transition: all 0.2s;
         }
 
         .tag-btn:hover {
             background: var(--primary-light);
-            border-color: #a5b4fc;
+            border-color: rgba(129, 140, 248, 0.45);
+            color: #fff;
         }
 
         .tag-btn.active {
-            background: var(--primary);
-            color: #fff;
+            background: var(--primary-strong);
+            color: #ffffff;
             border-color: var(--primary);
             font-weight: 600;
-            box-shadow: 0 2px 8px rgba(67, 56, 202, 0.25);
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
         }
 
         .result-bar {
@@ -309,18 +291,22 @@
             font-size: 0.9rem;
             color: var(--text-muted);
             margin-bottom: 14px;
-            padding: 0 6px;
+            padding: 6px 14px;
+            background: rgba(23, 32, 51, 0.58);
+            backdrop-filter: blur(8px);
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
             flex-wrap: wrap;
             gap: 8px;
             font-weight: 500;
         }
 
         .avg-pill {
-            background: rgba(255, 255, 255, 0.75);
-            padding: 4px 12px;
+            background: var(--primary-light);
+            padding: 3px 12px;
             border-radius: 999px;
-            border: 1px solid var(--glass-border);
-            color: var(--primary);
+            border: 1px solid rgba(129, 140, 248, 0.3);
+            color: #c7d2fe;
             font-weight: 600;
         }
 
@@ -337,10 +323,10 @@
             -webkit-backdrop-filter: blur(12px);
             border-radius: 18px;
             padding: 20px;
-            box-shadow: 0 6px 20px -6px rgba(30, 41, 59, 0.07);
+            box-shadow: 0 10px 24px -8px rgba(2, 6, 23, 0.45);
             border: 1px solid var(--glass-border);
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -349,9 +335,9 @@
 
         .member-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 14px 28px -8px rgba(67, 56, 202, 0.14);
-            border-color: #a5b4fc;
-            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 16px 32px -8px rgba(2, 6, 23, 0.65);
+            border-color: rgba(129, 140, 248, 0.5);
+            background: var(--glass-hover);
         }
 
         .rank-badge {
@@ -359,7 +345,7 @@
             top: 16px;
             right: 16px;
             font-size: 1.35rem;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
         }
 
         .card-top {
@@ -380,20 +366,20 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: #fff;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(2, 6, 23, 0.4);
         }
 
-        /* 頭像漸層配色 */
-        .avatar-0 { background: linear-gradient(135deg, #6366f1, #4338ca); }
-        .avatar-1 { background: linear-gradient(135deg, #f59e0b, #d97706); }
-        .avatar-2 { background: linear-gradient(135deg, #10b981, #059669); }
-        .avatar-3 { background: linear-gradient(135deg, #ec4899, #be185d); }
+        /* 夜空星辰配色頭像 */
+        .avatar-0 { background: linear-gradient(135deg, #6366f1, #3730a3); }
+        .avatar-1 { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+        .avatar-2 { background: linear-gradient(135deg, #10b981, #047857); }
+        .avatar-3 { background: linear-gradient(135deg, #8b5cf6, #5b21b6); }
 
         /* 前三名光環 */
-        .ring-gold { box-shadow: 0 0 0 3px #fde047, 0 4px 10px rgba(234, 179, 8, 0.35); }
-        .ring-silver { box-shadow: 0 0 0 3px #cbd5e1, 0 4px 10px rgba(148, 163, 184, 0.35); }
-        .ring-bronze { box-shadow: 0 0 0 3px #fdba74, 0 4px 10px rgba(249, 115, 22, 0.35); }
+        .ring-gold { box-shadow: 0 0 0 2.5px #fde047, 0 0 14px rgba(250, 204, 21, 0.45); }
+        .ring-silver { box-shadow: 0 0 0 2.5px #e2e8f0, 0 0 12px rgba(226, 232, 240, 0.35); }
+        .ring-bronze { box-shadow: 0 0 0 2.5px #fdba74, 0 0 12px rgba(251, 146, 60, 0.35); }
 
         .info h3 {
             font-size: 1.08rem;
@@ -409,9 +395,9 @@
             font-weight: 600;
         }
 
-        .badge-done { background: #dcfce7; color: #166534; }
-        .badge-good { background: #e0e7ff; color: #3730a3; }
-        .badge-behind { background: #fef3c7; color: #92400e; }
+        .badge-done { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3); }
+        .badge-good { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.3); }
+        .badge-behind { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.28); }
 
         .progress-section {
             margin-bottom: 12px;
@@ -425,10 +411,14 @@
             color: var(--text-muted);
         }
 
+        .progress-text strong {
+            color: #e2e8f0;
+        }
+
         .progress-bar {
             width: 100%;
-            height: 9px;
-            background: rgba(226, 232, 240, 0.85);
+            height: 8px;
+            background: rgba(15, 23, 42, 0.85);
             border-radius: 999px;
             overflow: hidden;
         }
@@ -442,9 +432,9 @@
         /* 卡片內最新心得引述 */
         .card-quote {
             font-size: 0.83rem;
-            color: #475569;
-            background: rgba(248, 250, 252, 0.75);
-            border-left: 3px solid #cbd5e1;
+            color: #cbd5e1;
+            background: rgba(15, 23, 42, 0.55);
+            border-left: 3px solid rgba(129, 140, 248, 0.6);
             padding: 7px 10px;
             border-radius: 0 8px 8px 0;
             margin-bottom: 12px;
@@ -457,7 +447,7 @@
         .card-footer {
             font-size: 0.8rem;
             color: var(--text-muted);
-            border-top: 1px solid rgba(226, 232, 240, 0.8);
+            border-top: 1px solid rgba(148, 163, 184, 0.15);
             padding-top: 10px;
             display: flex;
             justify-content: space-between;
@@ -469,9 +459,9 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             align-items: center;
             justify-content: center;
             padding: 20px;
@@ -483,16 +473,17 @@
         }
 
         .modal-box {
-            background: rgba(255, 255, 255, 0.96);
+            background: #162033;
             width: 100%;
             max-width: 480px;
             max-height: 90vh;
             overflow-y: auto;
             border-radius: 20px;
             padding: 26px;
-            border: 1px solid #fff;
-            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
             animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--text-main);
         }
 
         @keyframes popIn {
@@ -506,7 +497,7 @@
             align-items: center;
             margin-bottom: 18px;
             padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
         }
 
         .modal-header h2 {
@@ -514,7 +505,7 @@
         }
 
         .close-btn {
-            background: #f1f5f9;
+            background: rgba(148, 163, 184, 0.15);
             border: none;
             width: 32px;
             height: 32px;
@@ -525,12 +516,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.15s;
+            transition: background 0.15s, color 0.15s;
         }
 
         .close-btn:hover {
-            background: #e2e8f0;
-            color: var(--text-main);
+            background: rgba(148, 163, 184, 0.28);
+            color: #ffffff;
         }
 
         /* 表單樣式 */
@@ -543,13 +534,15 @@
             font-size: 0.9rem;
             font-weight: 600;
             margin-bottom: 6px;
-            color: var(--text-main);
+            color: #e2e8f0;
         }
 
         .form-control {
             width: 100%;
             padding: 10px 13px;
-            border: 1.5px solid #cbd5e1;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: var(--text-main);
             border-radius: 10px;
             font-size: 0.95rem;
             transition: border-color 0.2s, box-shadow 0.2s;
@@ -558,40 +551,40 @@
         .form-control:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
         }
 
         .btn-submit {
             width: 100%;
             padding: 12px;
-            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
-            color: white;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff;
             border: none;
             border-radius: 12px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             margin-top: 6px;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.32);
             transition: transform 0.15s, box-shadow 0.15s;
         }
 
         .btn-submit:hover {
             transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
         }
 
         .btn-submit-green {
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
         }
 
         .btn-submit-green:hover {
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.42);
         }
 
         .error-msg {
-            color: #dc2626;
+            color: #fca5a5;
             font-size: 0.85rem;
             margin-top: 5px;
             display: none;
@@ -621,11 +614,12 @@
         }
 
         .history-item {
-            background: #f8fafc;
+            background: rgba(15, 23, 42, 0.72);
             padding: 11px 14px;
             border-radius: 10px;
-            border-left: 3.5px solid var(--primary);
+            border-left: 3px solid var(--primary);
             font-size: 0.88rem;
+            color: #e2e8f0;
         }
 
         .history-meta {
@@ -638,7 +632,7 @@
 
         .history-page {
             font-weight: 700;
-            color: var(--primary);
+            color: #a5b4fc;
         }
 
         .empty-state {
@@ -665,7 +659,6 @@
 <div class="container">
     <header>
         <div class="header-text">
-            <span class="book-tag">📖 本期共讀書目・全書 320 頁</span>
             <h1>《原子習慣》線上讀書會</h1>
             <p>每天進步 1%，一年後你會進步 37 倍｜紀錄彼此的閱讀足跡</p>
         </div>
@@ -737,7 +730,7 @@
 <div id="registerModal" class="modal-overlay">
     <div class="modal-box">
         <div class="modal-header">
-            <h2 style="font-size: 1.25rem; color: var(--primary);">✨ 建立讀書會成員帳號</h2>
+            <h2 style="font-size: 1.25rem; color: #c7d2fe;">✨ 建立讀書會成員帳號</h2>
             <button id="closeRegisterModal" class="close-btn">&times;</button>
         </div>
         <form id="registerForm">
@@ -772,7 +765,7 @@
 <div id="detailModal" class="modal-overlay">
     <div class="modal-box">
         <div class="modal-header">
-            <h2 id="modalName" style="font-size: 1.25rem; color: var(--primary);">成員名稱</h2>
+            <h2 id="modalName" style="font-size: 1.25rem; color: #c7d2fe;">成員名稱</h2>
             <button id="closeDetailModal" class="close-btn">&times;</button>
         </div>
         <div id="modalContent"></div>
@@ -886,7 +879,7 @@
                 label: '已完讀',
                 className: 'badge-done',
                 type: 'done',
-                gradient: 'linear-gradient(90deg, #10b981, #34d399)'
+                gradient: 'linear-gradient(90deg, #10b981, #6ee7b7)'
             };
         }
         if (percent >= 50) {
@@ -894,14 +887,14 @@
                 label: '進度領先',
                 className: 'badge-good',
                 type: 'good',
-                gradient: 'linear-gradient(90deg, #4f46e5, #818cf8)'
+                gradient: 'linear-gradient(90deg, #6366f1, #a5b4fc)'
             };
         }
         return {
             label: '穩步閱讀',
             className: 'badge-behind',
             type: 'behind',
-            gradient: 'linear-gradient(90deg, #f59e0b, #fbbf24)'
+            gradient: 'linear-gradient(90deg, #d97706, #fcd34d)'
         };
     }
 
@@ -1134,7 +1127,7 @@
         document.getElementById('modalContent').innerHTML = `
             <div class="detail-row">
                 <span class="detail-label">目前閱讀進度</span>
-                <div>第 <strong>${member.currentPage}</strong> 頁 / 共 ${member.totalPage} 頁（完成率 <strong>${percent}%</strong>）</div>
+                <div>第 <strong style="color:#fff;">${member.currentPage}</strong> 頁 / 共 ${member.totalPage} 頁（完成率 <strong style="color:#a5b4fc;">${percent}%</strong>）</div>
             </div>
             <div class="detail-row">
                 <span class="detail-label">歷史進度紀錄（共 ${member.history.length} 筆）</span>
