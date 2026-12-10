@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>線上讀書會進度追蹤系統</title>
+    <!-- 引入思源宋體與思源黑體提升書卷質感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4338ca;
+            --primary-light: #eef2ff;
+            --accent: #d97706;
+            --accent-light: #fef3c7;
+            --success: #059669;
+            --success-light: #d1fae5;
+            --glass-bg: rgba(255, 255, 255, 0.84);
+            --glass-border: rgba(255, 255, 255, 0.75);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: rgba(203, 213, 225, 0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 28px 20px 60px;
+            line-height: 1.6;
+            /* 晨光書房多層次漸層 + 細微點陣紙張紋理 */
+            background-color: #f6f3ee;
+            background-image:
+                radial-gradient(at 10% 10%, rgba(253, 230, 138, 0.45) 0px, transparent 50%),
+                radial-gradient(at 90% 15%, rgba(199, 210, 254, 0.55) 0px, transparent 50%),
+                radial-gradient(at 80% 85%, rgba(254, 215, 170, 0.4) 0px, transparent 50%),
+                radial-gradient(at 15% 85%, rgba(221, 214, 254, 0.45) 0px, transparent 50%),
+                radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 裝飾性柔焦背景光球 */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body::before {
+            width: 340px;
+            height: 340px;
+            background: rgba(251, 191, 36, 0.22);
+            top: -80px;
+            left: -80px;
+        }
+
+        body::after {
+            width: 380px;
+            height: 380px;
+            background: rgba(99, 102, 241, 0.18);
+            bottom: -100px;
+            right: -80px;
+        }
+
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        /* 頁首設計 */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 24px;
+            padding: 26px 28px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px -10px rgba(30, 41, 59, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 頁首頂部漸層飾條 */
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #f59e0b, #6366f1, #10b981);
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .book-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-light);
+            padding: 3px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+
+        .header-text h1 {
+            font-family: "Noto Serif TC", serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .header-text p {
+            color: var(--text-muted);
+            font-size: 0.93rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 11px 20px;
+            border-radius: 12px;
+            font-size: 0.93rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.38);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.38);
+        }
+
+        /* 查詢、排序與篩選面板 */
+        .search-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            padding: 20px 24px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px -8px rgba(30, 41, 59, 0.06);
+            margin-bottom: 18px;
+        }
+
+        .search-sort-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 230px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 16px 11px 42px;
+            border: 1.5px solid var(--border);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            font-size: 0.96rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.05rem;
+            color: var(--text-muted);
+        }
+
+        .sort-select {
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.94rem;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: var(--text-main);
+            cursor: pointer;
+            min-width: 205px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        /* 快速篩選標籤 */
+        .filter-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-right: 4px;
+        }
+
+        .tag-btn {
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .tag-btn:hover {
+            background: var(--primary-light);
+            border-color: #a5b4fc;
+        }
+
+        .tag-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(67, 56, 202, 0.25);
+        }
+
+        .result-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            padding: 0 6px;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .avg-pill {
+            background: rgba(255, 255, 255, 0.75);
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* 成員卡片網格 */
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 18px;
+        }
+
+        .member-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 6px 20px -6px rgba(30, 41, 59, 0.07);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .member-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -8px rgba(67, 56, 202, 0.14);
+            border-color: #a5b4fc;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .rank-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 1.35rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding-right: 30px;
+        }
+
+        .avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+
+        /* 頭像漸層配色 */
+        .avatar-0 { background: linear-gradient(135deg, #6366f1, #4338ca); }
+        .avatar-1 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .avatar-2 { background: linear-gradient(135deg, #10b981, #059669); }
+        .avatar-3 { background: linear-gradient(135deg, #ec4899, #be185d); }
+
+        /* 前三名光環 */
+        .ring-gold { box-shadow: 0 0 0 3px #fde047, 0 4px 10px rgba(234, 179, 8, 0.35); }
+        .ring-silver { box-shadow: 0 0 0 3px #cbd5e1, 0 4px 10px rgba(148, 163, 184, 0.35); }
+        .ring-bronze { box-shadow: 0 0 0 3px #fdba74, 0 4px 10px rgba(249, 115, 22, 0.35); }
+
+        .info h3 {
+            font-size: 1.08rem;
+            margin-bottom: 3px;
+            color: var(--text-main);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .badge-done { background: #dcfce7; color: #166534; }
+        .badge-good { background: #e0e7ff; color: #3730a3; }
+        .badge-behind { background: #fef3c7; color: #92400e; }
+
+        .progress-section {
+            margin-bottom: 12px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 9px;
+            background: rgba(226, 232, 240, 0.85);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 卡片內最新心得引述 */
+        .card-quote {
+            font-size: 0.83rem;
+            color: #475569;
+            background: rgba(248, 250, 252, 0.75);
+            border-left: 3px solid #cbd5e1;
+            padding: 7px 10px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(226, 232, 240, 0.8);
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 通用彈窗樣式 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: rgba(255, 255, 255, 0.96);
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 26px;
+            border: 1px solid #fff;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+            animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.94) translateY(8px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-header h2 {
+            font-family: "Noto Serif TC", serif;
+        }
+
+        .close-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+
+        .close-btn:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        /* 表單樣式 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-submit-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-submit-green:hover {
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* 詳情與歷史紀錄時間軸 */
+        .detail-row {
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 230px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .history-item {
+            background: #f8fafc;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border-left: 3.5px solid var(--primary);
+            font-size: 0.88rem;
+        }
+
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .history-page {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 44px 20px;
+            color: var(--text-muted);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 20px; }
+            .header-text h1 { font-size: 1.45rem; }
+            .header-actions { width: 100%; }
+            .header-actions .btn { flex: 1; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-text">
+            <span class="book-tag">📖 本期共讀書目・全書 320 頁</span>
+            <h1>《原子習慣》線上讀書會</h1>
+            <p>每天進步 1%，一年後你會進步 37 倍｜紀錄彼此的閱讀足跡</p>
+        </div>
+        <div class="header-actions">
+            <button id="openProgressBtn" class="btn btn-success">📝 紀錄進度</button>
+            <button id="openRegisterBtn" class="btn btn-primary">➕ 加入成員</button>
+        </div>
+    </header>
+
+    <!-- 搜尋、排序與篩選控制區 -->
+    <section class="search-panel">
+        <div class="search-sort-row">
+            <div class="search-input-wrapper">
+                <span class="search-icon">🔎</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="搜尋成員暱稱、編號 (如 M01)、組別或心得...">
+            </div>
+            <select id="sortSelect" class="sort-select" aria-label="排序方式">
+                <option value="desc">🏆 進度：由高到低</option>
+                <option value="asc">🐢 進度：由低到高</option>
+                <option value="recent">🕒 更新時間：最新優先</option>
+                <option value="id">🆔 成員編號：由小到大</option>
+            </select>
+        </div>
+        <div class="filter-tags">
+            <span class="filter-label">狀態篩選：</span>
+            <button class="tag-btn active" data-filter="all">全部成員</button>
+            <button class="tag-btn" data-filter="done">🎉 已完讀 (100%)</button>
+            <button class="tag-btn" data-filter="good">🔥 進度領先 (≥50%)</button>
+            <button class="tag-btn" data-filter="behind">🌱 穩步閱讀 (<50%)</button>
+        </div>
+    </section>
+
+    <div class="result-bar">
+        <span id="resultCount"></span>
+        <span id="avgProgress" class="avg-pill"></span>
+    </div>
+
+    <!-- 成員列表區 -->
+    <section id="memberGrid" class="member-grid"></section>
+</div>
+
+<!-- 1. 紀錄讀書進度彈窗 -->
+<div id="progressModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2 style="font-size: 1.25rem; color: var(--success);">📝 紀錄讀書進度</h2>
+            <button id="closeProgressModal" class="close-btn">&times;</button>
+        </div>
+        <form id="progressForm">
+            <div class="form-group">
+                <label for="progMemberSelect">選擇成員 *</label>
+                <select id="progMemberSelect" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+                <label for="progPage">目前讀到第幾頁（全書 320 頁）*</label>
+                <input type="number" id="progPage" class="form-control" min="0" max="320" required>
+                <small id="currentPageHint" style="color: var(--text-muted); font-size: 0.82rem; display:block; margin-top:4px;"></small>
+            </div>
+            <div class="form-group">
+                <label for="progNote">本次閱讀心得 / 筆記（選填）</label>
+                <textarea id="progNote" class="form-control" rows="3" placeholder="寫下這次讀到的重點或感想..."></textarea>
+            </div>
+            <button type="submit" class="btn-submit btn-submit-green">儲存這筆進度紀錄</button>
+        </form>
+    </div>
+</div>
+
+<!-- 2. 加入成員（建立帳號）彈窗 -->
+<div id="registerModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2 style="font-size: 1.25rem; color: var(--primary);">✨ 建立讀書會成員帳號</h2>
+            <button id="closeRegisterModal" class="close-btn">&times;</button>
+        </div>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="regName">成員名稱 / 暱稱 *</label>
+                <input type="text" id="regName" class="form-control" placeholder="請輸入你的名字或暱稱" required>
+                <div id="nameError" class="error-msg">這個名稱已經有人使用了，請換一個暱稱！</div>
+            </div>
+            <div class="form-group">
+                <label for="regGroup">所屬分組</label>
+                <select id="regGroup" class="form-control">
+                    <option value="A組">A組（早鳥衝刺組）</option>
+                    <option value="B組">B組（下班共讀組）</option>
+                    <option value="C組">C組（週末精讀組）</option>
+                    <option value="自由組">自由組</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="regPage">初始閱讀頁數（全書 320 頁）</label>
+                <input type="number" id="regPage" class="form-control" value="0" min="0" max="320" required>
+            </div>
+            <div class="form-group">
+                <label for="regNote">自我介紹或閱讀目標（選填）</label>
+                <input type="text" id="regNote" class="form-control" placeholder="例如：大家好！希望這期能順利完讀～">
+            </div>
+            <button type="submit" class="btn-submit">確認建立並加入</button>
+        </form>
+    </div>
+</div>
+
+<!-- 3. 成員詳細資料與歷史紀錄彈窗 -->
+<div id="detailModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2 id="modalName" style="font-size: 1.25rem; color: var(--primary);">成員名稱</h2>
+            <button id="closeDetailModal" class="close-btn">&times;</button>
+        </div>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<script>
+    const TOTAL_BOOK_PAGES = 320;
+
+    // 預設模擬成員資料庫
+    const defaultMembers = [
+        {
+            id: "M01",
+            name: "陳小明",
+            group: "A組",
+            currentPage: 240,
+            totalPage: TOTAL_BOOK_PAGES,
+            lastUpdated: "2026-12-03 14:20",
+            note: "第11章講『精通習慣由重複開始』很有感，決定每天只寫50字程式開始。",
+            history: [
+                { page: 240, time: "2026-12-03 14:20", note: "第11章講『精通習慣由重複開始』很有感，決定每天只寫50字程式開始。" },
+                { page: 120, time: "2026-11-28 20:10", note: "讀完第一階段，環境提示真的很重要。" }
+            ]
+        },
+        {
+            id: "M02",
+            name: "林佳佳",
+            group: "A組",
+            currentPage: 320,
+            totalPage: TOTAL_BOOK_PAGES,
+            lastUpdated: "2026-12-03 10:15",
+            note: "全書完讀！習慣追蹤器的概念非常適合用在我們這個讀書會網站。",
+            history: [
+                { page: 320, time: "2026-12-03 10:15", note: "全書完讀！習慣追蹤器的概念非常適合用在我們這個讀書會網站。" }
+            ]
+        },
+        {
+            id: "M03",
+            name: "王阿華",
+            group: "B組",
+            currentPage: 96,
+            totalPage: TOTAL_BOOK_PAGES,
+            lastUpdated: "2026-12-02 21:05",
+            note: "目前讀到環境設計，已經把手機放去客廳充電了。",
+            history: [
+                { page: 96, time: "2026-12-02 21:05", note: "目前讀到環境設計，已經把手機放去客廳充電了。" }
+            ]
+        },
+        {
+            id: "M04",
+            name: "張大壯",
+            group: "B組",
+            currentPage: 45,
+            totalPage: TOTAL_BOOK_PAGES,
+            lastUpdated: "2026-12-01 19:30",
+            note: "這週加班比較多，預計週末一次補齊到第100頁！",
+            history: [
+                { page: 45, time: "2026-12-01 19:30", note: "這週加班比較多，預計週末一次補齊到第100頁！" }
+            ]
+        }
+    ];
+
+    // 讀取本機資料並相容舊格式
+    let membersData = JSON.parse(localStorage.getItem('bookClubUsers')) || defaultMembers;
+    membersData = membersData.map(m => ({
+        ...m,
+        history: Array.isArray(m.history) ? m.history : [
+            { page: m.currentPage, time: m.lastUpdated, note: m.note }
+        ]
+    }));
+
+    let currentFilter = 'all';
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const memberGrid = document.getElementById('memberGrid');
+    const resultCount = document.getElementById('resultCount');
+    const avgProgress = document.getElementById('avgProgress');
+    const filterButtons = document.querySelectorAll('.tag-btn');
+
+    // 彈窗與表單元素
+    const progressModal = document.getElementById('progressModal');
+    const registerModal = document.getElementById('registerModal');
+    const detailModal = document.getElementById('detailModal');
+    const progressForm = document.getElementById('progressForm');
+    const registerForm = document.getElementById('registerForm');
+    const progMemberSelect = document.getElementById('progMemberSelect');
+    const progPageInput = document.getElementById('progPage');
+    const currentPageHint = document.getElementById('currentPageHint');
+    const nameError = document.getElementById('nameError');
+
+    function getNowString() {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function generateNextId() {
+        const nextNum = membersData.length + 1;
+        return 'M' + String(nextNum).padStart(2, '0');
+    }
+
+    function escapeHTML(str) {
+        return String(str).replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[tag]));
+    }
+
+    function getStatusInfo(percent) {
+        if (percent >= 100) {
+            return {
+                label: '已完讀',
+                className: 'badge-done',
+                type: 'done',
+                gradient: 'linear-gradient(90deg, #10b981, #34d399)'
+            };
+        }
+        if (percent >= 50) {
+            return {
+                label: '進度領先',
+                className: 'badge-good',
+                type: 'good',
+                gradient: 'linear-gradient(90deg, #4f46e5, #818cf8)'
+            };
+        }
+        return {
+            label: '穩步閱讀',
+            className: 'badge-behind',
+            type: 'behind',
+            gradient: 'linear-gradient(90deg, #f59e0b, #fbbf24)'
+        };
+    }
+
+    function saveData() {
+        localStorage.setItem('bookClubUsers', JSON.stringify(membersData));
+    }
+
+    // 渲染成員卡片（含查詢、篩選與排序）
+    function renderMembers() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const sortBy = sortSelect.value;
+
+        let filtered = membersData.filter(member => {
+            const percent = Math.round((member.currentPage / member.totalPage) * 100);
+            const status = getStatusInfo(percent);
+            const matchFilter = currentFilter === 'all' || status.type === currentFilter;
+            const matchKeyword =
+                member.name.toLowerCase().includes(keyword) ||
+                member.id.toLowerCase().includes(keyword) ||
+                member.group.toLowerCase().includes(keyword) ||
+                member.note.toLowerCase().includes(keyword);
+
+            return matchFilter && matchKeyword;
+        });
+
+        filtered.sort((a, b) => {
+            const pctA = a.currentPage / a.totalPage;
+            const pctB = b.currentPage / b.totalPage;
+            if (sortBy === 'desc') return pctB - pctA || b.lastUpdated.localeCompare(a.lastUpdated);
+            if (sortBy === 'asc') return pctA - pctB || a.lastUpdated.localeCompare(b.lastUpdated);
+            if (sortBy === 'recent') return b.lastUpdated.localeCompare(a.lastUpdated);
+            if (sortBy === 'id') return a.id.localeCompare(b.id);
+            return 0;
+        });
+
+        resultCount.textContent = `共顯示 ${filtered.length} 位成員`;
+        if (filtered.length > 0) {
+            const totalPct = filtered.reduce((sum, m) => sum + (m.currentPage / m.totalPage) * 100, 0);
+            const avg = Math.round(totalPct / filtered.length);
+            avgProgress.style.display = 'inline-block';
+            avgProgress.textContent = `📊 目前列表平均進度：${avg}%`;
+        } else {
+            avgProgress.style.display = 'none';
+        }
+
+        if (filtered.length === 0) {
+            memberGrid.innerHTML = `<div class="empty-state">找不到符合條件的成員，可以點擊右上角「加入成員」建立新帳號！</div>`;
+            return;
+        }
+
+        const medals = ['🥇', '🥈', '🥉'];
+        const ringClasses = ['ring-gold', 'ring-silver', 'ring-bronze'];
+
+        memberGrid.innerHTML = filtered.map((member, index) => {
+            const percent = Math.min(100, Math.round((member.currentPage / member.totalPage) * 100));
+            const status = getStatusInfo(percent);
+            const safeName = escapeHTML(member.name);
+            const firstChar = safeName.charAt(0);
+            const avatarColorClass = `avatar-${index % 4}`;
+
+            const isTopThree = (sortBy === 'desc' && index < 3);
+            const rankDisplay = isTopThree
+                ? `<span class="rank-badge" title="第 ${index + 1} 名">${medals[index]}</span>`
+                : '';
+            const ringClass = isTopThree ? ringClasses[index] : '';
+
+            return `
+                <div class="member-card" onclick="openMemberDetail('${member.id}')">
+                    ${rankDisplay}
+                    <div>
+                        <div class="card-top">
+                            <div class="avatar ${avatarColorClass} ${ringClass}">${firstChar}</div>
+                            <div class="info">
+                                <h3>${safeName} <small style="color:#94a3b8; font-weight:normal;">(${escapeHTML(member.group)})</small></h3>
+                                <span class="badge ${status.className}">${status.label}</span>
+                            </div>
+                        </div>
+                        <div class="progress-section">
+                            <div class="progress-text">
+                                <span>閱讀進度</span>
+                                <strong>${percent}% (${member.currentPage}/${member.totalPage}頁)</strong>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percent}%; background: ${status.gradient};"></div>
+                            </div>
+                        </div>
+                        <div class="card-quote">「${escapeHTML(member.note)}」</div>
+                    </div>
+                    <div class="card-footer">
+                        <span>編號：${member.id}</span>
+                        <span>紀錄 ${member.history.length} 筆 &rarr;</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // 開啟「紀錄進度」彈窗
+    function openProgressModal(preselectId = null) {
+        if (membersData.length === 0) {
+            alert('目前還沒有任何成員，請先點擊「加入成員」建立帳號！');
+            return;
+        }
+
+        progMemberSelect.innerHTML = membersData.map(m =>
+            `<option value="${m.id}">${escapeHTML(m.name)} (${m.id} / 目前第 ${m.currentPage} 頁)</option>`
+        ).join('');
+
+        if (preselectId) {
+            progMemberSelect.value = preselectId;
+        }
+
+        updateProgressHint();
+        document.getElementById('progNote').value = '';
+        detailModal.classList.remove('open');
+        progressModal.classList.add('open');
+        progPageInput.focus();
+    }
+
+    function updateProgressHint() {
+        const selected = membersData.find(m => m.id === progMemberSelect.value);
+        if (selected) {
+            progPageInput.value = selected.currentPage;
+            currentPageHint.textContent = `上次紀錄：第 ${selected.currentPage} 頁（更新於 ${selected.lastUpdated}）`;
+        }
+    }
+
+    progMemberSelect.addEventListener('change', updateProgressHint);
+    document.getElementById('openProgressBtn').addEventListener('click', () => openProgressModal());
+    document.getElementById('closeProgressModal').addEventListener('click', () => progressModal.classList.remove('open'));
+
+    progressForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const memberId = progMemberSelect.value;
+        const newPage = parseInt(progPageInput.value, 10);
+        const newNote = document.getElementById('progNote').value.trim();
+
+        const member = membersData.find(m => m.id === memberId);
+        if (!member) return;
+
+        const safePage = Math.min(TOTAL_BOOK_PAGES, Math.max(0, newPage));
+        const nowStr = getNowString();
+
+        member.currentPage = safePage;
+        member.lastUpdated = nowStr;
+        if (newNote) {
+            member.note = newNote;
+        }
+        member.history.unshift({
+            page: safePage,
+            time: nowStr,
+            note: newNote || `更新閱讀進度至第 ${safePage} 頁`
+        });
+
+        saveData();
+        progressModal.classList.remove('open');
+        renderMembers();
+        alert(`✅ 已成功紀錄 ${member.name} 的最新進度（第 ${safePage} 頁）！`);
+    });
+
+    // 建立帳號彈窗事件
+    document.getElementById('openRegisterBtn').addEventListener('click', () => {
+        nameError.style.display = 'none';
+        registerForm.reset();
+        registerModal.classList.add('open');
+        document.getElementById('regName').focus();
+    });
+
+    document.getElementById('closeRegisterModal').addEventListener('click', () => {
+        registerModal.classList.remove('open');
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('regName').value.trim();
+        const groupInput = document.getElementById('regGroup').value;
+        const pageInput = parseInt(document.getElementById('regPage').value, 10) || 0;
+        const noteInput = document.getElementById('regNote').value.trim();
+
+        const isDuplicate = membersData.some(m => m.name.toLowerCase() === nameInput.toLowerCase());
+        if (isDuplicate) {
+            nameError.style.display = 'block';
+            return;
+        }
+
+        const safePage = Math.min(TOTAL_BOOK_PAGES, Math.max(0, pageInput));
+        const nowStr = getNowString();
+        const initialNote = noteInput || "剛加入讀書會，請多多指教！";
+
+        const newMember = {
+            id: generateNextId(),
+            name: nameInput,
+            group: groupInput,
+            currentPage: safePage,
+            totalPage: TOTAL_BOOK_PAGES,
+            lastUpdated: nowStr,
+            note: initialNote,
+            history: [
+                { page: safePage, time: nowStr, note: `加入讀書會：${initialNote}` }
+            ]
+        };
+
+        membersData.unshift(newMember);
+        saveData();
+
+        registerModal.classList.remove('open');
+        searchInput.value = '';
+        renderMembers();
+        alert(`🎉 歡迎 ${newMember.name} 加入！你的專屬成員編號為 ${newMember.id}`);
+    });
+
+    // 成員詳情與歷史紀錄彈窗
+    function openMemberDetail(memberId) {
+        const member = membersData.find(m => m.id === memberId);
+        if (!member) return;
+
+        const percent = Math.min(100, Math.round((member.currentPage / member.totalPage) * 100));
+        document.getElementById('modalName').textContent = `${member.name}（${member.id} / ${member.group}）`;
+
+        const historyHTML = member.history.map(item => `
+            <div class="history-item">
+                <div class="history-meta">
+                    <span class="history-page">讀到第 ${item.page} 頁</span>
+                    <span>${item.time}</span>
+                </div>
+                <div>${escapeHTML(item.note)}</div>
+            </div>
+        `).join('');
+
+        document.getElementById('modalContent').innerHTML = `
+            <div class="detail-row">
+                <span class="detail-label">目前閱讀進度</span>
+                <div>第 <strong>${member.currentPage}</strong> 頁 / 共 ${member.totalPage} 頁（完成率 <strong>${percent}%</strong>）</div>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">歷史進度紀錄（共 ${member.history.length} 筆）</span>
+                <div class="history-list">${historyHTML}</div>
+            </div>
+            <button class="btn-submit btn-submit-green" onclick="openProgressModal('${member.id}')">
+                📝 更新 ${escapeHTML(member.name)} 的讀書進度
+            </button>
+        `;
+        detailModal.classList.add('open');
+    }
+
+    document.getElementById('closeDetailModal').addEventListener('click', () => detailModal.classList.remove('open'));
+
+    window.addEventListener('click', (e) => {
+        if (e.target === progressModal) progressModal.classList.remove('open');
+        if (e.target === registerModal) registerModal.classList.remove('open');
+        if (e.target === detailModal) detailModal.classList.remove('open');
+    });
+
+    // 篩選、搜尋、排序事件綁定
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            renderMembers();
+        });
+    });
+
+    searchInput.addEventListener('input', renderMembers);
+    sortSelect.addEventListener('change', renderMembers);
+
+    // 初始渲染
+    renderMembers();
+</script>
+
+</body>
+</html>
