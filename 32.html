@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>線上讀書會 - 成員查詢與加入系統</title>
+    <title>線上讀書會 - 成員與進度紀錄系統</title>
     <style>
         :root {
             --primary: #4f46e5;
             --primary-hover: #4338ca;
             --primary-light: #eef2ff;
             --success: #10b981;
+            --success-hover: #059669;
             --bg: #f8fafc;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -60,22 +61,44 @@
             font-size: 0.92rem;
         }
 
-        .btn-add-member {
-            background-color: var(--primary);
-            color: white;
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
             border: none;
-            padding: 12px 20px;
+            padding: 11px 18px;
             border-radius: 10px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
             box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
         }
 
-        .btn-add-member:hover {
+        .btn-primary:hover {
             background-color: var(--primary-hover);
-            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-success:hover {
+            background-color: var(--success-hover);
         }
 
         /* 查詢與篩選區塊 */
@@ -243,469 +266,4 @@
             overflow: hidden;
         }
 
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            border-radius: 999px;
-        }
-
-        .card-footer {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            border-top: 1px solid var(--border);
-            padding-top: 10px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        /* 通用彈窗樣式 (詳情與建立帳號共用) */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 100;
-        }
-
-        .modal-overlay.open {
-            display: flex;
-        }
-
-        .modal-box {
-            background: #fff;
-            width: 100%;
-            max-width: 460px;
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
-            animation: popIn 0.2s ease;
-        }
-
-        @keyframes popIn {
-            from { transform: scale(0.95); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--text-muted);
-            line-height: 1;
-        }
-
-        /* 建立帳號表單樣式 */
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text-main);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95rem;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 6px;
-        }
-
-        .btn-submit:hover {
-            background: var(--primary-hover);
-        }
-
-        .error-msg {
-            color: #dc2626;
-            font-size: 0.85rem;
-            margin-top: 4px;
-            display: none;
-        }
-
-        /* 詳情內容 */
-        .detail-row {
-            margin-bottom: 12px;
-            font-size: 0.95rem;
-        }
-
-        .detail-label {
-            font-weight: 600;
-            color: var(--text-muted);
-            display: block;
-            font-size: 0.85rem;
-        }
-
-        .note-box {
-            background: var(--bg);
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 4px;
-            font-size: 0.9rem;
-        }
-
-        .empty-state {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--text-muted);
-            background: var(--card-bg);
-            border-radius: 14px;
-        }
-    </style>
-</head>
-<body>
-
-<div class="container">
-    <header>
-        <div class="header-text">
-            <h1>📚 讀書會成員系統</h1>
-            <p>共讀書目：《原子習慣》（全書 320 頁）</p>
-        </div>
-        <button id="openRegisterBtn" class="btn-add-member">➕ 加入成員 / 建立帳號</button>
-    </header>
-
-    <!-- 搜尋與篩選控制區 -->
-    <section class="search-panel">
-        <div class="search-input-wrapper">
-            <span class="search-icon">🔎</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="輸入成員暱稱、編號 (如 M01)、組別或心得查詢...">
-        </div>
-        <div class="filter-tags">
-            <span class="filter-label">狀態篩選：</span>
-            <button class="tag-btn active" data-filter="all">全部成員</button>
-            <button class="tag-btn" data-filter="done">🎉 已完讀 (100%)</button>
-            <button class="tag-btn" data-filter="good">🔥 進度領先 (≥50%)</button>
-            <button class="tag-btn" data-filter="behind">🐢 需加油 (<50%)</button>
-        </div>
-    </section>
-
-    <div id="resultCount" class="result-count"></div>
-
-    <!-- 成員列表區 -->
-    <section id="memberGrid" class="member-grid"></section>
-</div>
-
-<!-- 1. 加入成員（建立帳號）彈窗 -->
-<div id="registerModal" class="modal-overlay">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h2 style="font-size: 1.25rem; color: var(--primary);">✨ 建立讀書會成員帳號</h2>
-            <button id="closeRegisterModal" class="close-btn">&times;</button>
-        </div>
-        <form id="registerForm">
-            <div class="form-group">
-                <label for="regName">成員名稱 / 暱稱 *</label>
-                <input type="text" id="regName" class="form-control" placeholder="請輸入你的名字或暱稱" required>
-                <div id="nameError" class="error-msg">這個名稱已經有人使用了，請換一個暱稱！</div>
-            </div>
-            <div class="form-group">
-                <label for="regGroup">所屬分組</label>
-                <select id="regGroup" class="form-control">
-                    <option value="A組">A組（早鳥衝刺組）</option>
-                    <option value="B組">B組（下班共讀組）</option>
-                    <option value="C組">C組（週末精讀組）</option>
-                    <option value="自由組">自由組</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="regPage">目前閱讀頁數（全書 320 頁）</label>
-                <input type="number" id="regPage" class="form-control" value="0" min="0" max="320" required>
-            </div>
-            <div class="form-group">
-                <label for="regNote">自我介紹或閱讀目標（選填）</label>
-                <input type="text" id="regNote" class="form-control" placeholder="例如：大家好！希望這期能順利完讀～">
-            </div>
-            <button type="submit" class="btn-submit">確認建立並加入</button>
-        </form>
-    </div>
-</div>
-
-<!-- 2. 成員詳細資料彈窗 -->
-<div id="detailModal" class="modal-overlay">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h2 id="modalName" style="font-size: 1.25rem; color: var(--primary);">成員名稱</h2>
-            <button id="closeDetailModal" class="close-btn">&times;</button>
-        </div>
-        <div id="modalContent"></div>
-    </div>
-</div>
-
-<script>
-    const TOTAL_BOOK_PAGES = 320;
-
-    // 預設模擬成員資料庫
-    const defaultMembers = [
-        {
-            id: "M01",
-            name: "陳小明",
-            group: "A組",
-            currentPage: 240,
-            totalPage: TOTAL_BOOK_PAGES,
-            lastUpdated: "2026-12-03 14:20",
-            note: "第11章講『精通習慣由重複開始』很有感，決定每天只寫50字程式開始。"
-        },
-        {
-            id: "M02",
-            name: "林佳佳",
-            group: "A組",
-            currentPage: 320,
-            totalPage: TOTAL_BOOK_PAGES,
-            lastUpdated: "2026-12-03 10:15",
-            note: "全書完讀！習慣追蹤器的概念非常適合用在我們這個讀書會網站。"
-        },
-        {
-            id: "M03",
-            name: "王阿華",
-            group: "B組",
-            currentPage: 96,
-            totalPage: TOTAL_BOOK_PAGES,
-            lastUpdated: "2026-12-02 21:05",
-            note: "目前讀到環境設計，已經把手機放去客廳充電了。"
-        },
-        {
-            id: "M04",
-            name: "張大壯",
-            group: "B組",
-            currentPage: 45,
-            totalPage: TOTAL_BOOK_PAGES,
-            lastUpdated: "2026-12-01 19:30",
-            note: "這週加班比較多，預計週末一次補齊到第100頁！"
-        }
-    ];
-
-    // 從瀏覽器讀取已儲存的成員資料，若無則載入預設資料
-    let membersData = JSON.parse(localStorage.getItem('bookClubUsers')) || defaultMembers;
-
-    let currentFilter = 'all';
-    const searchInput = document.getElementById('searchInput');
-    const memberGrid = document.getElementById('memberGrid');
-    const resultCount = document.getElementById('resultCount');
-    const filterButtons = document.querySelectorAll('.tag-btn');
-
-    // 彈窗元素
-    const registerModal = document.getElementById('registerModal');
-    const detailModal = document.getElementById('detailModal');
-    const registerForm = document.getElementById('registerForm');
-    const nameError = document.getElementById('nameError');
-
-    // 取得目前時間字串
-    function getNowString() {
-        const now = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-    }
-
-    // 自動產生下一個成員編號 (例如 M05, M06...)
-    function generateNextId() {
-        const nextNum = membersData.length + 1;
-        return 'M' + String(nextNum).padStart(2, '0');
-    }
-
-    // 防止 XSS 跳脫處理
-    function escapeHTML(str) {
-        return String(str).replace(/[&<>'"]/g, tag => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-        }[tag]));
-    }
-
-    // 判斷狀態標籤
-    function getStatusInfo(percent) {
-        if (percent >= 100) return { label: '已完讀', className: 'badge-done', type: 'done' };
-        if (percent >= 50) return { label: '進度領先', className: 'badge-good', type: 'good' };
-        return { label: '需加油', className: 'badge-behind', type: 'behind' };
-    }
-
-    // 渲染成員卡片
-    function renderMembers() {
-        const keyword = searchInput.value.trim().toLowerCase();
-
-        const filtered = membersData.filter(member => {
-            const percent = Math.round((member.currentPage / member.totalPage) * 100);
-            const status = getStatusInfo(percent);
-            const matchFilter = currentFilter === 'all' || status.type === currentFilter;
-            const matchKeyword =
-                member.name.toLowerCase().includes(keyword) ||
-                member.id.toLowerCase().includes(keyword) ||
-                member.group.toLowerCase().includes(keyword) ||
-                member.note.toLowerCase().includes(keyword);
-
-            return matchFilter && matchKeyword;
-        });
-
-        resultCount.textContent = `共找到 ${filtered.length} 位成員`;
-
-        if (filtered.length === 0) {
-            memberGrid.innerHTML = `<div class="empty-state">找不到符合條件的成員，可以點擊右上角「加入成員」建立新帳號！</div>`;
-            return;
-        }
-
-        memberGrid.innerHTML = filtered.map(member => {
-            const percent = Math.min(100, Math.round((member.currentPage / member.totalPage) * 100));
-            const status = getStatusInfo(percent);
-            const safeName = escapeHTML(member.name);
-            const firstChar = safeName.charAt(0);
-
-            return `
-                <div class="member-card" onclick="openMemberDetail('${member.id}')">
-                    <div>
-                        <div class="card-top">
-                            <div class="avatar">${firstChar}</div>
-                            <div class="info">
-                                <h3>${safeName} <small style="color:#94a3b8; font-weight:normal;">(${escapeHTML(member.group)})</small></h3>
-                                <span class="badge ${status.className}">${status.label}</span>
-                            </div>
-                        </div>
-                        <div class="progress-section">
-                            <div class="progress-text">
-                                <span>閱讀進度</span>
-                                <strong>${percent}% (${member.currentPage}/${member.totalPage}頁)</strong>
-                            </div>
-                            <div class="progress-bar">
-                                <div class="progress-fill" style="width: ${percent}%;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span>編號：${member.id}</span>
-                        <span>點擊查看詳情 &rarr;</span>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    // 開啟與關閉「建立帳號」彈窗
-    document.getElementById('openRegisterBtn').addEventListener('click', () => {
-        nameError.style.display = 'none';
-        registerForm.reset();
-        registerModal.classList.add('open');
-        document.getElementById('regName').focus();
-    });
-
-    document.getElementById('closeRegisterModal').addEventListener('click', () => {
-        registerModal.classList.remove('open');
-    });
-
-    // 處理建立帳號表單送出
-    registerForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const nameInput = document.getElementById('regName').value.trim();
-        const groupInput = document.getElementById('regGroup').value;
-        const pageInput = parseInt(document.getElementById('regPage').value, 10) || 0;
-        const noteInput = document.getElementById('regNote').value.trim();
-
-        // 檢查暱稱是否重複
-        const isDuplicate = membersData.some(m => m.name.toLowerCase() === nameInput.toLowerCase());
-        if (isDuplicate) {
-            nameError.style.display = 'block';
-            return;
-        }
-
-        const newMember = {
-            id: generateNextId(),
-            name: nameInput,
-            group: groupInput,
-            currentPage: Math.min(TOTAL_BOOK_PAGES, Math.max(0, pageInput)),
-            totalPage: TOTAL_BOOK_PAGES,
-            lastUpdated: getNowString(),
-            note: noteInput || "剛加入讀書會，請多多指教！"
-        };
-
-        // 將新成員加到列表最前面並儲存
-        membersData.unshift(newMember);
-        localStorage.setItem('bookClubUsers', JSON.stringify(membersData));
-
-        // 關閉視窗、清空搜尋框並重新渲染畫面
-        registerModal.classList.remove('open');
-        searchInput.value = '';
-        renderMembers();
-        alert(`🎉 歡迎 ${newMember.name} 加入！你的專屬成員編號為 ${newMember.id}`);
-    });
-
-    // 開啟成員詳情彈窗
-    function openMemberDetail(memberId) {
-        const member = membersData.find(m => m.id === memberId);
-        if (!member) return;
-
-        const percent = Math.min(100, Math.round((member.currentPage / member.totalPage) * 100));
-        document.getElementById('modalName').textContent = `${member.name}（${member.id} / ${member.group}）`;
-        document.getElementById('modalContent').innerHTML = `
-            <div class="detail-row">
-                <span class="detail-label">目前閱讀進度</span>
-                <div>第 <strong>${member.currentPage}</strong> 頁 / 共 ${member.totalPage} 頁（完成率 <strong>${percent}%</strong>）</div>
-            </div>
-            <div class="detail-row">
-                <span class="detail-label">加入 / 最後更新時間</span>
-                <div>${member.lastUpdated}</div>
-            </div>
-            <div class="detail-row">
-                <span class="detail-label">閱讀心得 / 宣言</span>
-                <div class="note-box">${escapeHTML(member.note)}</div>
-            </div>
-        `;
-        detailModal.classList.add('open');
-    }
-
-    // 關閉詳情彈窗
-    document.getElementById('closeDetailModal').addEventListener('click', () => detailModal.classList.remove('open'));
-    
-    // 點擊灰色背景關閉彈窗
-    window.addEventListener('click', (e) => {
-        if (e.target === registerModal) registerModal.classList.remove('open');
-        if (e.target === detailModal) detailModal.classList.remove('open');
-    });
-
-    // 篩選按鈕與搜尋框事件
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            filterButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentFilter = btn.dataset.filter;
-            renderMembers();
-        });
-    });
-
-    searchInput.addEventListener('input', renderMembers);
-
-    // 初始渲染
-    renderMembers();
-</script>
-
-</body>
-</html>
+        .progress
